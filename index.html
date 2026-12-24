@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Firstnight: the real sky over the night that mattered</title>
+<meta name="description" content="Enter a birthday, a wedding or any night, and a town. See the stars, planets and Moon exactly where they stood, then keep that sky as a 4K poster with your own words.">
+<meta name="theme-color" content="#04191b">
+<meta property="og:title" content="Firstnight">
+<meta property="og:description" content="The real sky over the night that mattered, made into a poster with your own words.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/firstnight-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#ask">Skip to the date, time and place</a>
+<header class="top">
+  <a class="brand" href="#sky">Firstnight</a>
+  <nav aria-label="Page"><a href="#poster">The poster</a><a href="#true">How true it is</a></nav>
+</header>
+<main>
+  <section class="stage" id="sky" aria-label="The sky">
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <canvas id="labels" role="img" tabindex="0" aria-label="Sky view. Use the left and right arrow keys to look around."></canvas>
+    <div class="ground">
+      <form class="ask" id="ask" autocomplete="off" novalidate>
+        <h1 class="sentence">On <button type="button" class="slot" data-field="date"></button> at <button type="button" class="slot" data-field="time"></button> <span id="tense">this is the sky over</span> <button type="button" class="slot" data-field="city"></button></h1>
+        <div class="row">
+          <button class="go" type="submit">Show my sky</button>
+          <p id="hint">Change the date, the time and the town to a birthday, a wedding or the night you met.</p>
+        </div>
+      </form>
+      <p class="passing" id="passing" aria-hidden="true" hidden></p>
+      <div class="shown" hidden>
+        <div class="said"><h2 id="s-when" tabindex="-1"></h2><p id="s-note"></p></div>
+        <div class="acts" id="acts"></div>
+      </div>
+    </div>
+    <p class="sr" role="status" id="live"></p>
+  </section>
+
+  <section class="facts" aria-labelledby="f-h">
+    <h2 id="f-h">What was up there</h2>
+    <p id="facts"></p>
+  </section>
+
+  <section class="studio" id="poster" aria-labelledby="p-h">
+    <div class="view"><canvas id="preview" role="img" aria-label="Poster preview"></canvas></div>
+    <form class="make" autocomplete="off" novalidate>
+      <h2 id="p-h">Put your words on it</h2>
+      <p class="lead">This is <span id="p-of"></span>. The file is made here in your browser and is yours to print.</p>
+      <label class="field"><span>Name or title</span><input id="title" name="poster-title" type="text" maxlength="80" autocomplete="off" spellcheck="false"></label>
+      <label class="field"><span>A line underneath, if you like</span><textarea id="message" name="poster-message" rows="2" maxlength="180" autocomplete="off"></textarea></label>
+      <fieldset class="designs"><legend>Design</legend><div id="designs"></div><p id="d-note"></p></fieldset>
+      <fieldset class="sizes"><legend>Size</legend><div id="sizes"></div></fieldset>
+      <div class="tune">
+        <label class="check"><input type="checkbox" id="p-lines"><i></i>Constellation lines</label>
+        <span class="turn" id="turn"><button type="button" data-turn="-30">Turn left</button><button type="button" data-turn="30">Turn right</button></span>
+      </div>
+      <button class="go" type="submit" id="save">Download the poster</button>
+      <p class="done" id="done" role="status"></p>
+    </form>
+  </section>
+
+  <section class="true" id="true" aria-labelledby="t-h">
+    <h2 id="t-h">How true it is</h2>
+    <div class="cols">
+      <p>We checked this page against NASA’s JPL Horizons for eight nights between 1950 and 2026, from Reykjavik to Cape Town. The Moon, the Sun and the planets were never more than a third of an arcminute out. The 200 brightest stars, checked against the astronomers’ own library, were within six tenths. The full Moon is about 31 arcminutes wide.</p>
+      <p>Clocks matter as much as stars. Your time is read the way clocks ran in that town on that day, summer time included. Records from before 1970 are thinner in some countries, so for an old date it is worth checking the hour with someone who remembers.</p>
+      <p>The date, the names and the town you type stay on this device. Nothing is sent anywhere, nothing is saved, and they are gone when you close the page.</p>
+      <p>Two things are drawn for the eye. The Moon is larger than life so that you can see its phase, and clouds, street lights and hills are left out.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <a class="brand" href="#sky">Firstnight</a>
+  <p>Firstnight is a portfolio concept, not a shop. Star positions from the HYG database by David Nash (CC BY-SA 4.0). Towns from GeoNames (CC BY 4.0). Moon and Milky Way images from NASA’s Scientific Visualization Studio, with Gaia data from ESA. Constellation lines from d3-celestial by Olaf Frohn. Planet positions by Astronomy Engine. <a href="https://github.com/TheVoid-1/your-sky-landing/blob/main/CREDITS.md" style="white-space:nowrap">Full credits</a></p>
+</footer>
+<div class="pop" id="pop" role="dialog" aria-modal="false" hidden></div>
+<noscript><p class="nojs">Firstnight works out the sky inside your browser, so it needs JavaScript to be on.</p></noscript>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
