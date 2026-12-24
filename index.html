@@ -45,7 +45,7 @@
   </section>
 
   <section class="studio" id="poster" aria-labelledby="p-h">
-    <div class="view"><canvas id="preview" role="img" aria-label="Poster preview"></canvas></div>
+    <div class="view"><canvas id="preview" role="img" aria-label="Poster preview"></canvas><button type="button" class="link" id="large">See it large</button></div>
     <form class="make" autocomplete="off" novalidate>
       <h2 id="p-h">Put your words on it</h2>
       <p class="lead">This is <span id="p-of"></span>. The file is made here in your browser and is yours to print.</p>
@@ -77,6 +77,7 @@
   <p>Firstnight is a portfolio concept, not a shop. Star positions from the HYG database by David Nash (CC BY-SA 4.0). Towns from GeoNames (CC BY 4.0). Moon and Milky Way images from NASA’s Scientific Visualization Studio, with Gaia data from ESA. Constellation lines from d3-celestial by Olaf Frohn. Planet positions by Astronomy Engine. <a href="https://github.com/TheVoid-1/your-sky-landing/blob/main/CREDITS.md" style="white-space:nowrap">Full credits</a></p>
 </footer>
 <div class="pop" id="pop" role="dialog" aria-modal="false" hidden></div>
+<dialog id="big" aria-label="The poster, large"><canvas role="img"></canvas><button type="button" class="go">Close</button></dialog>
 <noscript><p class="nojs">Firstnight works out the sky inside your browser, so it needs JavaScript to be on.</p></noscript>
 <script type="module" src="/src/main.js"></script>
 </body>

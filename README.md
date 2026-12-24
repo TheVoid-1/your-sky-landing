@@ -13,6 +13,8 @@ npm run build    # static site in dist/
 npm test         # accuracy, time zones, town search
 ```
 
+Link previews need the public address. On Vercel the build finds it by itself; elsewhere set `SITE_URL=https://example.com`.
+
 It is a static site: no server, no keys, no tracking. The date, the names and the town stay in the visitor's browser.
 
 ## How accurate it is
@@ -35,7 +37,7 @@ Drawn for the eye: the Moon is larger than life, and clouds, street lights and h
 
 - `src/astro.js` positions, `src/time.js` clocks, `src/view.js` camera
 - `src/gl.js` WebGL2 sky, `src/paint.js` the same sky in Canvas 2D (posters, and screens without WebGL)
-- `src/posters.js` the four poster designs, `src/fields.js` date, time and town input
+- `src/posters.js` the four poster designs, `src/fields.js` date, time and town input, `src/words.js` the sentences about the sky
 - `scripts/build-data.py`, `scripts/milkyway.py`, `scripts/fonts.sh` rebuild `public/` from the original downloads
 - `tests/make_reference.py` fetches the reference positions again
 

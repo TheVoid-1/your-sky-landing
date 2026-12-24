@@ -4,7 +4,7 @@
   --night: #04191b; --petrol: #0b3438; --ink: #0e2e2b; --blush: #f2c4c1; --pale: #fbe5e2; --rose: #dd9f9c; --star: #fff6e6;
   --display: "Firstnight Display", "Firstnight Text", system-ui, sans-serif; --text: "Firstnight Text", system-ui, sans-serif;
   --pad: clamp(20px, 4.4vw, 170px);
-  --base: clamp(17px, .55vw + 10.5px, 32px);
+  --base: clamp(17px, max(.55vw + 10.5px, 1.1vw), 64px);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--blush); color: var(--ink); font: 400 var(--base)/1.5 var(--text); -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -66,10 +66,12 @@ h2 { font: 850 clamp(30px, 3.4vw, 130px)/1.04 var(--display); letter-spacing: -.
 .facts { display: grid; grid-template-columns: 1fr 2fr; gap: 1.2em 3em; padding-top: clamp(40px, 5vw, 190px); }
 .facts p { font-size: clamp(20px, 1.75vw, 66px); line-height: 1.42; max-width: 35em; text-wrap: pretty; }
 
-.studio { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 5.4vw, 200px); background: var(--petrol); color: var(--star); align-items: start; }
+.studio { display: grid; grid-template-columns: minmax(0, 72vh) minmax(0, 34em); justify-content: center; gap: clamp(32px, 5.4vw, 200px); background: var(--petrol); color: var(--star); align-items: start; }
 .studio :focus-visible { outline-color: var(--star); }
-.view { position: sticky; top: 9vh; height: 82vh; display: grid; place-items: center; }
-#preview { display: block; max-width: 100%; box-shadow: 0 2.4em 5em -1em rgba(0, 12, 14, .7); }
+.view { position: sticky; top: 9vh; height: 82vh; display: grid; place-items: center; align-content: center; gap: .7em; }
+#big { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--night); overflow: auto; overscroll-behavior: contain; } #big[open] { display: grid; } #big canvas { display: block; margin: auto; cursor: zoom-out; }
+#big .go { position: fixed; right: max(16px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); background: var(--pale); color: var(--ink); box-shadow: 0 .3em 1.2em rgba(4, 25, 27, .45); }
+#preview { cursor: zoom-in; display: block; max-width: 100%; box-shadow: 0 2.4em 5em -1em rgba(0, 12, 14, .7); }
 .make { display: grid; gap: 1.35em; max-width: 34em; }
 .make .lead { margin-top: -.5em; line-height: 1.45; }
 .field span, legend { display: block; font-weight: 600; margin-bottom: .45em; padding: 0; }

@@ -2,6 +2,7 @@ import { setStars, moveStars, buildScene, localMatrix, matmul, transpose, evenin
 import { camera, cyFor, groundPath, project, tones, hex, horizonY, lerp, RAD } from './view.js';
 import { createGL } from './gl.js';
 import { media, paintAir, paintLines, paintMoon, paintPlanets, paintStars } from './paint.js';
+import { planetLine, where } from './words.js';
 import { DESIGNS, SIZES, drawPoster, tagPng } from './posters.js';
 import { createFields } from './fields.js';
 import { MONTHS, fmtDate, fmtTime, offsetAt, toInstant, wall } from './time.js';
@@ -165,9 +166,6 @@ function flat(cam, tone) {
 }
 
 /* ---------- words ---------- */
-const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
-const height = (alt) => (alt < 15 ? 'low' : alt > 65 ? 'almost overhead' : alt > 40 ? 'high' : 'halfway up');
-const where = (o) => (o.alt > 75 ? 'overhead' : `${height(o.alt)} in the ${wind(o.az)}`);
 const past = () => now.scene.ms < Date.now();
 function whenText(n) { return n.unknown ? `${fmtDate(n.date)}, ${n.evening.level === 99 ? 'the lowest Sun' : 'nightfall'}` : `${fmtDate(n.date)}, ${n.clock}`; }
 const placeText = (c) => (c.country && c.country !== c.name ? `${c.name}, ${c.country}` : c.name);
@@ -191,9 +189,7 @@ function facts() {
   const pn = phaseName(m.phase, m.lit); const art = /^(full|new)/.test(pn) ? 'The' : 'A';
   if (m.alt > 0) out.push(`${art} ${pn}, ${Math.round(m.lit * 100)}% lit, ${is ? 'stood' : 'stands'} ${where(m)}.`);
   else out.push(`The Moon ${is ? 'was' : 'is'} below the horizon, a ${pn.replace(' Moon', '')} ${Math.round(m.lit * 100)}% lit.`.replace('a new', 'new and').replace('a full', 'full and'));
-  const up = scene.planets.filter((p) => p.alt > 1 && p.mag < 3).sort((a, b) => a.mag - b.mag);
-  if (up.length) out.push(`${list(up.map((p) => `${p.name} (${wind(p.az)})`))} ${up.length > 1 ? (is ? 'were' : 'are') : is ? 'was' : 'is'} above the horizon.`);
-  else out.push(`None of the bright planets ${is ? 'had risen' : 'are up'}.`);
+  out.push(planetLine(scene.planets, is));
   for (const [i, nme] of sky.names) { const h = altaz(refract(mul(scene.M, sky.vec.slice(i * 3, i * 3 + 3)))); if (h.alt > 3) { out.push(`The brightest star ${is ? 'was' : 'is'} ${nme}, ${where(h)}.`); break; } }
   if (e.sunset && e.level < 0) out.push(`The Sun ${is ? 'set' : 'sets'} at ${clockAt(e.sunset)}${e.level <= -12 ? ` and the sky ${is ? 'was' : 'is'} ${e.level === -18 ? 'fully' : 'nearly'} dark at ${clockAt(e.dark)}` : ''}.`);
   $('#facts').textContent = out.join(' ');
@@ -272,12 +268,19 @@ function posterData() {
 function preview() {
   clearTimeout(preview.t); preview.t = setTimeout(() => {
     if (!now) return; const z = SIZES.find((s) => s.id === poster.size); const p = posterData(); const c = $('#preview'); const box = $('.view').getBoundingClientRect();
-    const maxH = matchMedia('(max-width: 820px)').matches ? innerHeight * 0.78 : innerHeight * 0.82; const k = Math.min(box.width / z.w, maxH / z.h); const d = Math.min(devicePixelRatio || 1, 1 / k);
+    const maxH = matchMedia('(max-width: 820px)').matches ? innerHeight * 0.78 : innerHeight * 0.76; const k = Math.min(box.width / z.w, maxH / z.h); const d = Math.min(devicePixelRatio || 1, 1 / k);
     c.style.width = `${z.w * k}px`; c.style.height = `${z.h * k}px`; c.width = Math.round(z.w * k * d); c.height = Math.round(z.h * k * d);
     drawPoster(c.getContext('2d'), poster.id, c.width, c.height, p); c.setAttribute('aria-label', `Poster preview, ${DESIGNS.find((x) => x.id === poster.id).name}: ${p.title}, ${p.when}, ${p.where}`);
     $('#p-of').textContent = `the sky over ${now.city.name}, ${whenText(now)}`;
     if (!preview.full) { preview.full = true; } thumbs(p);
   }, 140);
+}
+/** The poster by itself. On a phone it fills the height and slides sideways, so the small lines can be read. */
+function large() {
+  const z = SIZES.find((s) => s.id === poster.size); const box = $('#big'); const c = $('#big canvas'); const phone = matchMedia('(max-width: 820px)').matches;
+  const k = phone ? Math.max(innerHeight / z.h, innerWidth / z.w) : Math.min(innerHeight * 0.96 / z.h, innerWidth * 0.96 / z.w); const d = Math.min(devicePixelRatio || 1, 1 / k);
+  c.style.width = `${z.w * k}px`; c.style.height = `${z.h * k}px`; c.width = Math.round(z.w * k * d); c.height = Math.round(z.h * k * d);
+  drawPoster(c.getContext('2d'), poster.id, c.width, c.height, posterData()); c.setAttribute('aria-label', $('#preview').getAttribute('aria-label')); box.showModal();
 }
 function thumbs(p) {
   clearTimeout(thumbs.t); let i = 0; const step = () => { const d = DESIGNS[i++]; if (!d) return; const c = $(`#th-${d.id}`); c.width = 300; c.height = 400; drawPoster(c.getContext('2d'), d.id, 300, 400, p); thumbs.t = setTimeout(step, 30); }; thumbs.t = setTimeout(step, 60);
@@ -287,6 +290,8 @@ function studio() {
   $('#sizes').append(...SIZES.map((s) => { const l = document.createElement('label'); l.className = 'size'; l.innerHTML = `<input type="radio" name="size" value="${s.id}" ${s.id === poster.size ? 'checked' : ''}><span>${s.name}<small>${s.w} × ${s.h} pixels</small></span>`; return l; }));
   const upd = () => { const d = DESIGNS.find((x) => x.id === poster.id); $('#d-note').textContent = d.note; $('#turn').hidden = d.id === 'trails' || d.id === 'four'; $('.tune .check').hidden = d.id === 'trails' || d.id === 'four'; }; upd();
   $('.make').addEventListener('change', (e) => { if (e.target.name === 'design') poster.id = e.target.value; else if (e.target.name === 'size') poster.size = e.target.value; else if (e.target.id === 'p-lines') { state.lines = e.target.checked; strip(); dirty = true; } else return; $('#done').textContent = ''; upd(); preview(); });
+  for (const id of ['#large', '#preview']) $(id).addEventListener('click', large);
+  $('#big').addEventListener('click', () => $('#big').close()); $('#big').addEventListener('close', () => { $('#big canvas').width = 1; });
   $('#title').addEventListener('input', (e) => { poster.title = e.target.value; preview(); }); $('#message').addEventListener('input', (e) => { poster.message = e.target.value; preview(); });
   $('#turn').addEventListener('click', (e) => { const d = +e.target.dataset.turn; if (d) { state.az = (state.az + d + 360) % 360; dirty = true; preview(); } });
   $('.make').addEventListener('submit', async (e) => {
